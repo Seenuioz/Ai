@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travel AI Chatbot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #343541;
+      color: white;
+      display: flex;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #202123;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 20px;
+    }
+
+    .new-chat {
+      background: #444654;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 15px;
+      background: #444654;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin-bottom: 15px;
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 10px;
+      line-height: 1.5;
+    }
+
+    .user {
+      background: #10a37f;
+      align-self: flex-end;
+    }
+
+    .bot {
+      background: #444654;
+      align-self: flex-start;
+    }
+
+    .input-area {
+      display: flex;
+      padding: 15px;
+      background: #40414f;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      margin-right: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #10a37f;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      background: #202123;
+    }
+
+    .controls input {
+      width: 80px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <h2>🌍 Travel Bot</h2>
+    <div class="new-chat" onclick="clearChat()">+ New Chat</div>
+
+    <div class="controls">
+      <input type="number" id="budget" placeholder="Budget" value="50000">
+      <input type="number" id="days" placeholder="Days" value="3">
+    </div>
+
+    <input type="text" id="location" placeholder="Location" value="Goa">
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-header">Travel AI Assistant</div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Ask your travel plan...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById("messages");
+
+    function addMessage(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender);
+      msg.innerText = text;
+      messagesDiv.appendChild(msg);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const message = input.value.trim();
+
+      if (!message) return;
+
+      addMessage(message, "user");
+      input.value = "";
+
+      const budget = document.getElementById("budget").value;
+      const days = document.getElementById("days").value;
+      const location = document.getElementById("location").value;
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: message,
+            budget: parseInt(budget),
+            days: parseInt(days),
+            location: location
+          })
+        });
+
+        const data = await response.json();
+
+        addMessage(data.reply, "bot");
+
+      } catch (error) {
+        addMessage("Error connecting to server", "bot");
+      }
+    }
+
+    function clearChat() {
+      messagesDiv.innerHTML = "";
+    }
+
+    document.getElementById("userInput")
+      .addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          sendMessage();
+        }
+      });
+
+  </script>
+
+</body>
+</html>
